@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { BREW_METHODS, BREW_PRESETS, coffeeFromWater, waterFromCoffee } from './ratio.ts'
+import {
+  BREW_METHODS,
+  BREW_PRESETS,
+  coffeeFromWater,
+  usesShots,
+  waterFromCoffee,
+} from './ratio.ts'
 
 describe('waterFromCoffee', () => {
   it('multiplies dose by ratio', () => {
@@ -41,5 +47,11 @@ describe('BREW_PRESETS', () => {
 
   it('covers every brew method', () => {
     for (const method of BREW_METHODS) expect(BREW_PRESETS[method]).toBeGreaterThan(0)
+  })
+})
+
+describe('usesShots', () => {
+  it('is true only for espresso', () => {
+    expect(BREW_METHODS.filter(usesShots)).toEqual(['espresso'])
   })
 })

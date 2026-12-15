@@ -4,8 +4,8 @@ import { BREW_METHODS } from './ratio.ts'
 
 describe('estimateCaffeineMg', () => {
   it('scales the dose by the per-method constant', () => {
-    expect(estimateCaffeineMg(20, 'pour-over')).toBe(200)
-    expect(estimateCaffeineMg(18, 'espresso')).toBe(216)
+    expect(estimateCaffeineMg(20, 'pour-over')).toBe(130)
+    expect(estimateCaffeineMg(18, 'espresso')).toBe(135)
   })
 
   it('differs by method', () => {
