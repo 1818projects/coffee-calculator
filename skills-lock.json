@@ -1,0 +1,19 @@
+{
+  "skills": {
+    "astryx": {
+      "commit": "7dfb1fb8479e54d1a1b465a9974f10517962d899",
+      "computedHash": "2371b28458bf63a85e8fca1f9d06388863cb4bdda3c77e4cfae08042d0a1225f",
+      "skillPath": "plugins/astryx/skills/astryx/SKILL.md",
+      "source": "meta/astryx",
+      "sourceType": "github"
+    },
+    "hallmark": {
+      "commit": "04977e15f3dfd6ee4b74c887dac3eb52665d6c92",
+      "computedHash": "e5d4ee5cf0af2dcc81a23ef49b587fbfd71236ff9f9df9da12d3bf347e26e572",
+      "skillPath": "skills/hallmark/SKILL.md",
+      "source": "Nutlope/hallmark",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

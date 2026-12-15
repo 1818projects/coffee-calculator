@@ -1,25 +1,30 @@
 import { costPerCup, monthlyCost, roundToCents } from '../lib/cost.ts'
-import { input, numberField, readNumber, render } from './dom.ts'
+import { figure, fmtMoney, input, numberField, readNumber, render } from './dom.ts'
 import { load, save } from './storage.ts'
 
 export interface CostPanel {
   setDose(doseGrams: number): void
 }
 
-const money = (n: number) => `$${roundToCents(n).toFixed(2)}`
-
 export function mountCostPanel(root: HTMLElement): CostPanel {
   root.innerHTML = `
     <h2>Cost per cup</h2>
-    ${numberField('price', 'Bag price ($)', load('bagPrice', '18'))}
-    ${numberField('bagGrams', 'Bag weight (g)', load('bagGrams', '340'))}
-    ${numberField('dose', 'Coffee per cup (g)', '20')}
-    ${numberField('cups', 'Cups per day', load('cupsPerDay', '2'))}
-    <p class="result" aria-live="polite"></p>`
-  const result = root.querySelector<HTMLElement>('.result')!
+    <div class="readout">
+      <div class="figures">
+        ${figure('perCup', 'Per cup', { prefix: '$' })}
+        ${figure('perMonth', 'Per 30 days', { prefix: '$' })}
+      </div>
+      <p class="status" role="status"></p>
+    </div>
+    <div class="fields">
+      ${numberField('price', 'Bag price', load('bagPrice', '18'), { prefix: '$' })}
+      ${numberField('bagGrams', 'Bag weight', load('bagGrams', '340'), { suffix: 'g' })}
+      ${numberField('dose', 'Coffee per cup', '20', { suffix: 'g' })}
+      ${numberField('cups', 'Cups per day', load('cupsPerDay', '2'))}
+    </div>`
 
   const update = () => {
-    render(result, () => {
+    render(root, () => {
       const price = readNumber(root, 'price')
       const grams = readNumber(root, 'bagGrams')
       const dose = readNumber(root, 'dose')
@@ -29,7 +34,7 @@ export function mountCostPanel(root: HTMLElement): CostPanel {
       save('bagPrice', input(root, 'price').value)
       save('bagGrams', input(root, 'bagGrams').value)
       save('cupsPerDay', input(root, 'cups').value)
-      return `${money(perCup)} per cup, ${money(perMonth)} per 30 days`
+      return { perCup: fmtMoney(roundToCents(perCup)), perMonth: fmtMoney(roundToCents(perMonth)) }
     })
   }
 

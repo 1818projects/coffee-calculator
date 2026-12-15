@@ -1,7 +1,7 @@
 import { BREW_LABELS, BREW_METHODS, BREW_PRESETS, coffeeFromWater, waterFromCoffee } from '../lib/ratio.ts'
 import type { BrewMethod } from '../lib/ratio.ts'
 import { mlToFlOz } from '../lib/units.ts'
-import { fmt, input, numberField, readNumber, render } from './dom.ts'
+import { figure, fmt, input, numberField, readNumber, render, selectField } from './dom.ts'
 import { load, save } from './storage.ts'
 
 export interface RatioChange {
@@ -14,21 +14,27 @@ export function mountRatioPanel(root: HTMLElement, onChange: (change: RatioChang
   const method = BREW_METHODS.find((m) => m === savedMethod) ?? 'pour-over'
   root.innerHTML = `
     <h2>Brew ratio</h2>
-    <label>Method
-      <select name="method">${BREW_METHODS.map(
-        (m) => `<option value="${m}"${m === method ? ' selected' : ''}>${BREW_LABELS[m]}</option>`,
-      ).join('')}</select>
-    </label>
-    ${numberField('ratio', 'Ratio (1 : x)', load('ratio', String(BREW_PRESETS[method])))}
-    ${numberField('coffee', 'Coffee (g)', load('coffee', '20'))}
-    ${numberField('water', 'Water (ml)', '')}
-    <p class="result" aria-live="polite"></p>`
-  const result = root.querySelector<HTMLElement>('.result')!
+    <div class="readout">
+      <div class="figures">
+        ${figure('coffee', 'Coffee', { unit: 'g', dot: 'coffee' })}
+        ${figure('water', 'Water', { unit: 'ml', dot: 'water' })}
+      </div>
+      <div class="bar" aria-hidden="true"><span class="bar-coffee"></span></div>
+      <p class="meta"><span data-out="ratio">–</span> · <span data-out="floz">–</span> fl oz</p>
+      <p class="status" role="status"></p>
+    </div>
+    <div class="fields">
+      ${selectField('method', 'Method', BREW_METHODS.map((m) => ({ value: m, label: BREW_LABELS[m] })), method)}
+      ${numberField('ratio', 'Ratio', load('ratio', String(BREW_PRESETS[method])), { prefix: '1:' })}
+      ${numberField('coffee', 'Coffee', load('coffee', '20'), { suffix: 'g' })}
+      ${numberField('water', 'Water', '', { suffix: 'ml' })}
+    </div>`
   const select = root.querySelector<HTMLSelectElement>('[name="method"]')!
+  const bar = root.querySelector<HTMLElement>('.bar')!
 
   /** Solves for the other quantity, writes it into its field, then persists and notifies. */
   const update = (solveFor: 'water' | 'coffee') => {
-    render(result, () => {
+    render(root, () => {
       const ratio = readNumber(root, 'ratio')
       let coffee: number
       let water: number
@@ -44,8 +50,14 @@ export function mountRatioPanel(root: HTMLElement, onChange: (change: RatioChang
       save('ratio', input(root, 'ratio').value)
       save('coffee', input(root, 'coffee').value)
       save('method', select.value)
+      bar.style.setProperty('--share', String(1 / (1 + ratio)))
       onChange({ method: select.value as BrewMethod, doseGrams: coffee })
-      return `${fmt(coffee)} g coffee + ${fmt(water)} ml water (${fmt(mlToFlOz(water))} fl oz)`
+      return {
+        coffee: fmt(coffee),
+        water: fmt(water),
+        ratio: `1:${fmt(ratio)}`,
+        floz: fmt(mlToFlOz(water)),
+      }
     })
   }
 

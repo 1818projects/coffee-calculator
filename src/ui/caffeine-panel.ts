@@ -1,7 +1,7 @@
 import { estimateCaffeineMg } from '../lib/caffeine.ts'
 import { BREW_LABELS, BREW_METHODS } from '../lib/ratio.ts'
 import type { BrewMethod } from '../lib/ratio.ts'
-import { fmt, input, numberField, readNumber, render } from './dom.ts'
+import { figure, fmt, input, numberField, readNumber, render, selectField } from './dom.ts'
 
 export interface CaffeinePanel {
   set(method: BrewMethod, doseGrams: number): void
@@ -9,20 +9,24 @@ export interface CaffeinePanel {
 
 export function mountCaffeinePanel(root: HTMLElement): CaffeinePanel {
   root.innerHTML = `
-    <h2>Caffeine (estimate)</h2>
-    <label>Method
-      <select name="method">${BREW_METHODS.map((m) => `<option value="${m}">${BREW_LABELS[m]}</option>`).join('')}</select>
-    </label>
-    ${numberField('dose', 'Coffee (g)', '20')}
-    <p class="result" aria-live="polite"></p>`
-  const result = root.querySelector<HTMLElement>('.result')!
+    <h2>Caffeine</h2>
+    <div class="readout">
+      <div class="figures">
+        ${figure('mg', 'Estimate', { prefix: '≈', unit: 'mg' })}
+      </div>
+      <p class="note">Rough estimate. Varies by bean and grind.</p>
+      <p class="status" role="status"></p>
+    </div>
+    <div class="fields">
+      ${selectField('method', 'Method', BREW_METHODS.map((m) => ({ value: m, label: BREW_LABELS[m] })), BREW_METHODS[0])}
+      ${numberField('dose', 'Coffee', '20', { suffix: 'g' })}
+    </div>`
   const select = root.querySelector<HTMLSelectElement>('[name="method"]')!
 
   const update = () => {
-    render(result, () => {
-      const mg = estimateCaffeineMg(readNumber(root, 'dose'), select.value as BrewMethod)
-      return `≈ ${fmt(mg, 0)} mg caffeine (rough estimate; varies by bean and grind)`
-    })
+    render(root, () => ({
+      mg: fmt(estimateCaffeineMg(readNumber(root, 'dose'), select.value as BrewMethod), 0),
+    }))
   }
 
   select.addEventListener('change', update)

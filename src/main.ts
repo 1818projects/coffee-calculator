@@ -1,3 +1,7 @@
+import '@fontsource/instrument-sans/latin-400.css'
+import '@fontsource/instrument-sans/latin-500.css'
+import '@fontsource/geist-mono/latin-400.css'
+import '@fontsource/geist-mono/latin-500.css'
 import './style.css'
 import { mountCaffeinePanel } from './ui/caffeine-panel.ts'
 import { mountCostPanel } from './ui/cost-panel.ts'
@@ -7,9 +11,9 @@ const app = document.querySelector<HTMLDivElement>('#app')!
 app.innerHTML = `
   <h1>Coffee calculator</h1>
   <main>
-    <section id="ratio"></section>
-    <section id="cost"></section>
-    <section id="caffeine"></section>
+    <section id="ratio" class="panel lead"></section>
+    <section id="cost" class="panel"></section>
+    <section id="caffeine" class="panel"></section>
   </main>`
 
 const cost = mountCostPanel(app.querySelector<HTMLElement>('#cost')!)
