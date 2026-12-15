@@ -11,9 +11,8 @@ Coffee calculator: a Vite + TypeScript + React web app, built on the Astryx desi
 - `npm run dev`: dev server
 - `npm run build`: type-check (`tsc`) and production build to `dist/`
 - `npm run typecheck`: `tsc --noEmit`
-- `npm test`: run all Vitest tests once (only `src/**/*.test.ts`; the agent skills under `.claude/` and `.agents/` ship their own test files); `npm run test:watch` to watch
+- `npm test`: run all Vitest tests once (only `src/**/*.test.ts`); `npm run test:watch` to watch
 - `npx astryx doctor --built dist`: Astryx's check of a production build (run `npm run build` first)
-- Design lint (Hallmark): with the dev server running, `node .claude/skills/hallmark/scripts/sloplint.mjs src/style.css src/components src/App.tsx src/main.tsx index.html --genre modern-minimal --scope app --render --url <dev server URL>`. The render tier needs `puppeteer-core` (point `HALLMARK_PUPPETEER` at a folder containing it) and a Chromium (`CHROME_PATH`).
 - Single test file: `npx vitest run src/lib/ratio.test.ts`; single test by name: `npx vitest run -t "waterFromCoffee"`
 
 ## Architecture

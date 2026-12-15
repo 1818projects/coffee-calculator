@@ -6,7 +6,6 @@ export default defineConfig({
   base: './',
   plugins: [react()],
   test: {
-    // Only the app's own tests; the agent skills in .claude/ and .agents/ ship scripts with their own runner.
     include: ['src/**/*.test.ts'],
   },
 })
