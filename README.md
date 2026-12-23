@@ -8,18 +8,7 @@ A small web app for planning a brew. It has three calculators on one page:
 
 The brew panel drives the other two. Plan a brew at the top, and the cost and caffeine panels pick up the same coffee dose and method.
 
-Built with Vite, TypeScript, React and the [Astryx](https://astryx.design) design system.
-
-## Running it
-
-```sh
-npm install
-npm run dev        # dev server
-npm run build      # type-check and production build to dist/
-npm test           # run the Vitest tests once
-```
-
-Your settings (method, units, ratio, bag price and so on) are saved in your browser's `localStorage` and restored on your next visit. Nothing is sent anywhere.
+Your settings (method, units, ratio, bag price and so on) are saved only in your own browser and restored on your next visit. Nothing is sent anywhere, and nobody else who uses the calculator can see them.
 
 ## How the brew panel works
 
@@ -170,16 +159,3 @@ Gives a rough estimate of the caffeine from the coffee dose and method. It follo
 These are **estimates**. No per-gram data was available, so the numbers are calibrated to commonly cited per-serving figures: about 95 mg in an 8 oz drip cup, and about 63 to 75 mg in a single shot. Real caffeine depends on the bean, roast, grind and extraction.
 
 Example: a 20 g pour-over is about 130 mg. Two espresso shots at 9 g each are about 135 mg, or about 68 mg per shot.
-
-## Project layout
-
-- `src/lib/`: pure calculation functions with co-located tests. All validation lives here, and invalid input throws a `RangeError`.
-- `src/components/`: one React component per calculator (`BrewRatioPanel`, `CostPanel`, `CaffeinePanel`). `brewPlan.ts` is the brew panel's solver.
-- `src/ui/storage.ts`: the only code that touches `localStorage`.
-- `src/themes/coffee/`: the Astryx theme. After editing it, run `npx astryx theme build src/themes/coffee/coffeeTheme.ts`.
-
-Internally everything is in grams and millilitres (1 g of water = 1 ml). Other units are converted at the edge of the UI.
-
-## Adding a brew method
-
-Update `BREW_METHODS`, `BREW_LABELS` and both per-method tables: `BREW_PRESETS` in `src/lib/ratio.ts` and `CAFFEINE_MG_PER_GRAM` in `src/lib/caffeine.ts`.
